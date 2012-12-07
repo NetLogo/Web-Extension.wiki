@@ -1,1 +1,1 @@
-Welcome to the Web-Extension wiki!
+* [[Primitives]]
