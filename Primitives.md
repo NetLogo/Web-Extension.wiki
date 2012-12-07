@@ -1,0 +1,46 @@
+## General Primitives
+
+### <u>make-request</u> _url method params_
+
+Makes a general HTTP request of method `method` to URL `url` with the parameters given by `params`.  With `make-request` and the below primitives, `url` should be the string representing of a valid URL.  `method` should be a string representing an [HTTP request method](http://en.wikipedia.org/wiki/HTTP_method#Request_methods).  `params` should be a NetLogo list, with each item inside the list being yet another list—this one with exactly two items within it: a string containing a desired HTTP parameter key name, and a string containing the corresponding parameter's desired value.
+
+**<u>Most other primitives in this extension essentially function as variations of this primitive.</u>**  The exporting primitives generally vary this up by correlating some extra data to the key name `data`.  Fine importing primitives generally vary this in that they use the body of the response to the HTTP request as input for some operation in NetLogo.  For example, `web:import-world-fine` would read the HTTP response as if it were an `export-world` file and try to update the world state accordingly.  Simple importing primitives (like `web:import-world`) take no parameters and perform an HTTP GET by default.
+
+**Example**:
+```
+web:make-request "http://www.google.com" "POST" [["username" "jason"] ["password" "thewebextensionisawesome"] ["query" "turtles"] ["favorite_color" "green"]]
+```
+
+This will send an HTTP POST to `http://www.google.com`, with parameters `username=jason`, `password=thewebextensionisawesome`, `query=turtles`, and `favorite_color=green`.  Of course, that isn't at all to say that this request would necessarily accomplish much of anything....
+
+## Exporting Primitives
+
+### <u>export-interface</u> _url method params_
+
+Sends an HTTP request, attaching the Base64-encoded PNG representation of the NetLogo interface as `data`.
+
+### <u>export-view</u> _url method params_
+
+Sends an HTTP request, attaching the Base64-encoded PNG representation of the NetLogo view as `data`.
+
+### <u>export-world</u> _url method params_
+
+Sends an HTTP request, attaching the `export-world` file text as `data`.
+
+## Importing Primitives
+
+### <u>import-drawing</u> _url_
+
+A simple importing primitive; sends an HTTP GET to `url` and interprets the response as an image to be used as the background for the NetLogo view.
+
+### <u>import-drawing-fine</u> _url method params_
+
+Sends an HTTP request, interpreting the response as an image to be used as the background for the NetLogo view.
+
+### <u>import-world</u> _url_
+
+A simple importing primitive; sends an HTTP GET to `url` and interprets the response as `export-world` text for altering the state of the current model.
+
+### <u>import-world-fine</u> _url method params_
+
+Sends an HTTP request, interpreting the response as `export-world` text for altering the state of the current model.
