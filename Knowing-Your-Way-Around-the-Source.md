@@ -8,7 +8,7 @@ Within the extension, several constructs exist for the sake of making it easier 
 
 ### RequesterGenerator
 
-This trait enforces the existence of a `protected def generateRequester: (RequesterCons) => Requester with Integration` method, which is used to create a `Requester` that will take in a hook, read NetLogo data through the hook, and export the data through the `Requester`'s access to the HTTP library (as explained above in the entry for `Requester`).
+This trait enforces the existence of a `protected def generateRequester: (RequesterCons) => Requester with Integration` method, which is used to create a `Requester` that will take in a hook, read NetLogo data through the hook, and export the data through the `Requester`'s access to the HTTP library (as explained above in the entry for `Requester`).  If you need to make an HTTP request through the library, but you don't need to use a hook, a `SimpleRequesterGenerator` trait exists to remove the need to implement `generateRequester` and `RequesterCons` (which then defaults to `(Unit)`).
 
 ### WebIntegration
 
