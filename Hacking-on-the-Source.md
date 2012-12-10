@@ -87,7 +87,9 @@ Provides an interface for defining extra properties that one might need to integ
 
 ### WebPrimitive
 
-**COMING SOON**
+This trait provides many conveniences for making it easier to write NetLogo web primitives.  If you add any primitives to this extension, they should probably extend `WebPrimitive` in some way.  `CommonWebPrimitive` exists to simplify the parsing of most primitives—the ones of the syntactical format `<prim name> <URL> <method> <param list>`.  `SimpleWebPrimitive` exists to streamline the parsing of the "simple" primitives (i.e. `ImportWorld`).  What that all ultimately boils down to is that you can take the `args: Array[Argument]` that is passed into `perform`/`report` and run it through the inherited `processArguments` method to get back a correctly-typed, pattern-matchable `List` of the arguments.
+
+Furthermore, `WebCommand` streamlines the implementation of NetLogo `Command`s in the extension, and `WebReporter` does likewise for NetLogo `Reporter`s.  More specifically `WebCommand` and `WebReporter` allow smooth use of `EnsuranceAgent` within the bodies of their respective `perform`/`report` methods by providing a version of `perform`/`report` that takes the `Context` implicitly.
 
 ## `/src/prim/http`
 
