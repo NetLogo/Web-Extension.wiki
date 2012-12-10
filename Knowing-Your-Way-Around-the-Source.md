@@ -1,14 +1,14 @@
-Within the extension, several constructs exist for the sake of making it easier to create primitives and perform common operations with them.  This section will walk you through those constructs—what they are, how they can be used, and how they can help you.
+Within the extension, several constructs exist for the sake of making it easier to create primitives and perform common operations in creating them.  This section will walk you through those constructs—what they are, how they can be used, and how they can help you.
 
 ## `/src/prim`
 
 ### Requester
 
-A trait that primarily exists to seamlessly solve the "exporting problem" of needing to hook into NetLogo, extract some information from a workspace, and then send it off through the HTTP library.  Does this through the enforcement of the `protected def generateAddedExportData: Option[String]` method.  Also has a basic implementation for compiling HTTP parameters together, adding the `data` and cookies (if any) to the request, and tapping into the HTTP library to make the request.  If present, will read a cookie value from the `netlogo.web.cookie` Java system property and a request URL from the `netlogo.export_destination` system property.  System properties, however, have lower priority than passed-in arguments, so, if you both pass the `Request.apply` method a destination URL and set the `netlogo.export_destination` system property, so the passed-in method argument will be used.
+`Requester` is a trait that primarily exists to seamlessly solve the "exporting problem" of needing to hook into NetLogo, extract some information from a workspace, and then send it off through the HTTP library.  It does this through the enforcement of the `protected def generateAddedExportData: Option[String]` method.  It also has a basic implementation for coalescing HTTP parameters from multiple different locations into a single bundle of parameters to be included in the request, as well as adding the `data` and cookies (if any) to the request, and tapping into the HTTP library to make the request.  If present, will read a cookie value from the `netlogo.web.cookie` Java system property and a destination URL from the `netlogo.export_destination` system property.  System properties, however, have lower priority than passed-in arguments, so, if you both pass the `Request.apply` method a destination URL and set the `netlogo.export_destination` system property, the passed-in method argument will be used and the system property will be ignored.
 
 ### RequesterGenerator
 
-Enforces the existence of a `protected def generateRequester: (RequesterCons) => Requester with Integration` method, which is used to create a `Requester` that will take in a hook, read NetLogo data through the hook, and export the data through the `Requester`'s access to the HTTP library.
+This trait enforces the existence of a `protected def generateRequester: (RequesterCons) => Requester with Integration` method, which is used to create a `Requester` that will take in a hook, read NetLogo data through the hook, and export the data through the `Requester`'s access to the HTTP library (as explained above in the entry for `Requester`).
 
 ### WebIntegration
 
@@ -18,11 +18,13 @@ Provides an interface for defining extra properties that one might need to integ
 * `WISEIntegration`
   * For uploading data to [WISE](http://wise.berkeley.edu/webapp/index.html).
 
+Of course, feel free to extend `WebIntegration` to integrate with another API.
+
 ### WebPrimitive
 
-This trait provides many conveniences for making it easier to write NetLogo web primitives.  If you add any primitives to this extension, they should probably extend `WebPrimitive` in some way.  `CommonWebPrimitive` exists to simplify the parsing of most primitives—the ones of the syntactical format `<prim name> <URL> <method> <param list>`.  `SimpleWebPrimitive` exists to streamline the parsing of the "simple" primitives (i.e. `ImportWorld`).  What that all ultimately boils down to is that you can take the `args: Array[Argument]` that is passed into `perform`/`report` and run it through the inherited `processArguments` method to get back a correctly-typed, pattern-matchable `List` of the arguments.
+This trait provides many conveniences for making it easier to write NetLogo web primitives.  If you add any primitives to this extension, they should probably extend `WebPrimitive` in some way.  `CommonWebPrimitive` exists to simplify the parsing of most primitives—the ones of the syntactical format `<prim name> <URL> <method> <param list>`.  `SimpleWebPrimitive` exists to streamline the parsing of the "simple" primitives (i.e. `ImportWorld`).  What that all ultimately boils down to is that you can take the `args: Array[Argument]` that is passed into `perform`/`report` and run it through the inherited `processArguments` method to get back a correctly-typed, pattern-matchable `List` of the arguments without having to muddy up the code of `perform`/`report`—or even the primitive object's immediate code—with the parsing details.
 
-Furthermore, `WebCommand` streamlines the implementation of NetLogo `Command`s in the extension, and `WebReporter` does likewise for NetLogo `Reporter`s.  More specifically `WebCommand` and `WebReporter` allow smooth use of `EnsuranceAgent` within the bodies of their respective `perform`/`report` methods by providing a version of `perform`/`report` that takes the `Context` implicitly.
+Furthermore, `WebCommand` streamlines the implementation of NetLogo `Command`s in the extension, and `WebReporter` does likewise for NetLogo `Reporter`s.  More specifically, `WebCommand` and `WebReporter` allow smooth use of `EnsuranceAgent` within the bodies of their respective `perform`/`report` methods by providing a version of `perform`/`report` that takes the `Context` implicitly (as required by `EnsuranceAgent.ensuringExtensionContext`).
 
 ## `/src/prim/http`
 
@@ -50,11 +52,11 @@ object ImportDrawing extends WebCommand with SimpleWebPrimitive {
 }
 ```
 
-Examples like this are quite common throughout the code for the primitives.  In this example, when going to do `perform`, the implicit `context` is checked to ensure that it is an `ExtensionContext`, and, if it is, the code continues, assuming that an `ExtensionContext` known as `extContext` is in scope.  Similarly, it then checks to ensure that `extContext.workspace` is a `GUIWorkspace`, and, if it is, continues execution of the method body, assuming that there is a `GUIWorkspace`, `guiWS`, in scope.  If everything checked out, the drawing is then imported into `guiWS`.
+Examples like this are quite common throughout the code for the primitives.  In this example, when going to do `perform`, the implicit `context` is checked to ensure that it is an `ExtensionContext`, and, if it is, the code continues, assuming that an `ExtensionContext` known as `extContext` is in scope.  Similarly, it then checks to ensure that `extContext.workspace` is a `GUIWorkspace`, and, if it is, continues execution of the method body, assuming that there is a `GUIWorkspace`, `guiWS`, in scope.  If everything checks out, the drawing is then imported into `guiWS`.
 
 ### EventEvaluator
 
-Manages the execution of jobs onto the event thread.  Generally speaking `EventEvaluator.apply` should get it done right for you, but, if it doesn't, `EventEvaluator.withinWorkspace` likely will.
+Manages the execution of jobs onto the event thread.  Generally speaking, `EventEvaluator.apply` should get the job done right for you, but, if it doesn't, `EventEvaluator.withinWorkspace` likely will.
 
 ### ImageToBase64
 
@@ -72,7 +74,7 @@ Models HTTP request methods as Scala objects.  `RequestMethod` has an `apply` me
 
 ### RequestMethodConverter
 
-Provides the ability to adapt `RequestMethod`s to the expected entity formats of different HTTP libraries.  Currently, the only HTTP library supported is the Apache Commons HTTP library, which is done through the `ToApacheConverter` object.  `EntityParams` and `URLParams` are also provided as common implementations of how to encode the transfer of parameters with the Apache Commons HTTP library.
+Provides the ability to adapt `RequestMethod`s to the expected entity formats of different HTTP libraries.  Currently, the only HTTP library supported is the Apache Commons HTTP library, which is adapted for through the `ToApacheConverter` object.  `EntityParams` and `URLParams` are also provided as common implementations of how to encode the transfer of parameters with the Apache Commons HTTP library.
 
 ### RequestSender
 
