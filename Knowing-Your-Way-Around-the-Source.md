@@ -26,6 +26,8 @@ This trait provides many conveniences for making it easier to write NetLogo web 
 
 Furthermore, `WebCommand` streamlines the implementation of NetLogo `Command`s in the extension, and `WebReporter` does likewise for NetLogo `Reporter`s.  More specifically, `WebCommand` and `WebReporter` allow smooth use of `EnsuranceAgent` within the bodies of their respective `perform`/`report` methods by providing a version of `perform`/`report` that takes the `Context` implicitly (as required by `EnsuranceAgent.ensuringExtensionContext`).
 
+Additionally, the `WebPrimitive` base implementation contains a few handy primitives for ensuring that streams get closed after operations.  Its `using` method is a boilerplate method for doing an operation with a stream and ensuring that it get closed at the end.  `processResponse` is a method that follows a similar principle, but taking a `(response, statusCode)` tuple as an argument (as is returned by `Requester.apply`).  Building on top of even that, `responseToLogoList` will take a `(response, statusCode)` tuple, extract the string version of `response`, and return the string and `statusCode` together in standard `LogoList` list form.  **If your stream is processed within `EventEvaluator`/the event thread, you should not make use of these primitives, as they will close the stream before the event completes.**  Instead, have your asynchronously-running hook close the stream.
+
 ## `/src/prim/http`
 
 ### EnsuranceAgent
