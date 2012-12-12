@@ -13,6 +13,14 @@ web:make-request "http://www.google.com" "POST" [["username" "jason"] ["password
 
 This will send an HTTP POST to `http://www.google.com`, with parameters `username=jason`, `password=thewebextensionisawesome`, `query=turtles`, and `favorite_color=green`.  Of course, that isn't at all to say that this request would necessarily accomplish much of anything....
 
+### <u>download-file</u> _url filepath_
+
+A simple file-downloading primitive; sends an HTTP GET to `url` and streams the response into the file at the location given by `filepath`.  If `filepath` is a directory and the tail of `url` is a valid filename, the file will be written out to the file at the location given by `#{filepath}/#{url.tail}`.  If ever the primitive attempts to write a file out to a filepath that already exists, it will throw an exception.
+
+### <u>download-file-fine</u> _url method params filepath_
+
+Sends an HTTP request to `url` and streams the response into the file at the location given by `filepath`.  If `filepath` is a directory and the tail of `url` is a valid filename, the file will be written out to the file at the location given by `#{filepath}/#{url.tail}`.  If ever the primitive attempts to write a file out to a filepath that already exists, it will throw an exception.
+
 ## Exporting Primitives
 
 ### <u>export-interface</u> _url method params_
