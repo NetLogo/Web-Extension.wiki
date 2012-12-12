@@ -81,3 +81,7 @@ Provides the ability to adapt `RequestMethod`s to the expected entity formats of
 ### RequestSender
 
 Provides an interface for sending HTTP requests.  **Virtually all HTTP requests sent in this extension should go through this object.**  Current implementation leaves it tightly coupled to the Apache Commons HTTP library.
+
+### FileWriter
+
+Provides an `apply` method that will write out the contents of an `InputStream` to a file.
