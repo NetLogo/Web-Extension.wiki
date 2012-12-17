@@ -27,6 +27,10 @@ Sends an HTTP request to `url` and streams the response into the file at the loc
 
 Sends an HTTP request, attaching the Base64-encoded PNG representation of the NetLogo interface as `data`.
 
+### <u>export-model</u> _url method params_
+
+Sends an HTTP request, attaching the `.nlogo`-format textual representation of the current model as `data`.
+
 ### <u>export-view</u> _url method params_
 
 Sends an HTTP request, attaching the Base64-encoded PNG representation of the NetLogo view as `data`.
