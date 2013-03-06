@@ -2,7 +2,7 @@
 
 ### <u>make-request</u> _url method params_
 
-Makes a general HTTP request of method `method` to URL `url` with the parameters given by `params`.  With `make-request` and the below primitives, `url` should be the string representing of a valid URL.  `method` should be a string representing an [HTTP request method](http://en.wikipedia.org/wiki/HTTP_method#Request_methods).  `params` should be a NetLogo list, with each item inside the list being yet another list—this one with exactly two items within it: a string containing a desired HTTP parameter key name, and a string containing the corresponding parameter's desired value.
+Makes a general HTTP request of method `method` to URL `url` with the parameters given by `params`.  With `make-request` and the below primitives, `url` should be the string representing of a valid URL.  `method` should be a string representing an [HTTP request method](http://en.wikipedia.org/wiki/HTTP_method#Request_methods).  If the given `method` is capable of sending in the `multipart` MIME type, the request will be streamed as bytes in `multipart`.  __Be wary of sending large requests in HTTP methods that do not support the `multipart` MIME type.__  `params` should be a NetLogo list, with each item inside the list being yet another list—this one with exactly two items within it: a string containing a desired HTTP parameter key name, and a string containing the corresponding parameter's desired value.
 
 **<u>Most other primitives in this extension essentially function as variations of this primitive.</u>**  The exporting primitives generally vary this up by correlating some extra data to the key name `data`.  Fine importing primitives generally vary this in that they use the body of the response to the HTTP request as input for some operation in NetLogo.  For example, `web:import-world-fine` would read the HTTP response as if it were an `export-world` file and try to update the world state accordingly.  Simple importing primitives (like `web:import-world`) take no parameters and perform an HTTP GET by default.
 
@@ -21,6 +21,10 @@ A simple file-downloading primitive; sends an HTTP GET to `url` and streams the 
 
 Sends an HTTP request to `url` and streams the response into the file at the location given by `filepath`.  If `filepath` is a directory and the tail of `url` is a valid filename, the file will be written out to the file at the location given by `#{filepath}/#{url.tail}`.  If ever the primitive attempts to write a file out to a filepath that already exists, it will throw an exception.
 
+### <u>upload-file</u> _url method params filepath_
+
+Sends an HTTP request to `url` containing as `data` the contents of file given by the `filepath`.
+
 ## Exporting Primitives
 
 ### <u>export-interface</u> _url method params_
@@ -31,13 +35,17 @@ Sends an HTTP request, attaching the Base64-encoded PNG representation of the Ne
 
 Sends an HTTP request, attaching the `.nlogo`-format textual representation of the current model as `data`.
 
+### <u>export-run</u> _url method params_
+
+Sends an HTTP request, attaching the Base64-encoded `.nlrun`-format binary-serialized representation of the currently-selected model run as `data`.
+
 ### <u>export-view</u> _url method params_
 
 Sends an HTTP request, attaching the Base64-encoded PNG representation of the NetLogo view as `data`.
 
 ### <u>export-world</u> _url method params_
 
-Sends an HTTP request, attaching the `export-world` file text as `data`.
+Sends an HTTP request, attaching the GZipped `export-world` file text as `data`.
 
 ## Importing Primitives
 
@@ -48,6 +56,14 @@ A simple importing primitive; sends an HTTP GET to `url` and interprets the resp
 ### <u>import-drawing-fine</u> _url method params_
 
 Sends an HTTP request, interpreting the response as an image to be used as the background for the NetLogo view.
+
+### <u>import-run</u> _url_
+
+A simple importing primitive; sends an HTTP GET to `url` and interprets the response as saved model run text for a run of the currently-loaded model.  The imported run is accessible in the "Model Runs" tab.
+
+### <u>import-run-fine</u> _url method params_
+
+Sends an HTTP request, interpreting the response as a saved model run text for a run of the currently-loaded model.  The imported run is accessible in the "Model Runs" tab.
 
 ### <u>import-world</u> _url_
 
