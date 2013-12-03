@@ -79,6 +79,12 @@ A simple importing primitive; sends an HTTP GET to `url` and interprets the resp
 
 Sends an HTTP request, interpreting the response as an image to be used as the background for the NetLogo view.
 
+### <u>import-model</u> _url_
+
+**Command**
+
+A simple importing primitive; sends an HTTP GET to `url` and interprets the response as an `.nlogo` file to open as the new current model.
+
 ### <u>import-run</u> _url_
 
 **Command**
