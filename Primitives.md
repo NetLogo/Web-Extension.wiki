@@ -1,10 +1,10 @@
 ## General Primitives
 
-### <u>make-request</u> _url method params_
+### <u>make-request</u> _url method params stream-params_
 
 **Reporter** of `[response, http_status_code]`
 
-Makes a general HTTP request of method `method` to URL `url` with the parameters given by `params`.  With `make-request` and the below primitives, `url` should be the string representing of a valid URL.  `method` should be a string representing an [HTTP request method](http://en.wikipedia.org/wiki/HTTP_method#Request_methods).  If the given `method` is capable of sending in the `multipart` MIME type, the request will be streamed as bytes in `multipart`.  __Be wary of sending large requests in HTTP methods that do not support the `multipart` MIME type.__  `params` should be a NetLogo list, with each item inside the list being yet another list—this one with exactly two items within it: a string containing a desired HTTP parameter key name, and a string containing the corresponding parameter's desired value.
+Makes a general HTTP request of method `method` to URL `url` with the parameters given by `params` and `stream-params`.  With `make-request` and the below primitives, `url` should be the string representing of a valid URL.  `method` should be a string representing an [HTTP request method](http://en.wikipedia.org/wiki/HTTP_method#Request_methods).  If the given `method` is capable of sending in the `multipart` MIME type, the request will be streamed as bytes in `multipart`.  __Be wary of sending large requests in HTTP methods that do not support the `multipart` MIME type.__  `params` should be a NetLogo list, with each item inside the list being yet another list—this one with exactly two items within it: a string containing a desired HTTP parameter key name, and a string containing the corresponding parameter's desired value.  `stream-params` should be a NetLogo list, with each item inside the list being yet another list—this one with exactly two items within it: a string containing a desired HTTP parameter key name, and one of `"export-interface"`, `"export-model"`, `"export-view"`, or `"export-world"`, indicating a type of export content to be streamed as file in the request.  For more information on the format of the exported content, see the documentation on this page for the corresponding prim (e.g. look at the documentation on `web:export-world` for information about the format of the data sent when using `"export-world"` for a stream parameter value).
 
 **<u>Most other primitives in this extension essentially function as variations of this primitive.</u>**  The exporting primitives generally vary this up by correlating some extra data to the key name `data`.  Fine importing primitives generally vary this in that they use the body of the response to the HTTP request as input for some operation in NetLogo.  For example, `web:import-world-fine` would read the HTTP response as if it were an `export-world` file and try to update the world state accordingly.  Simple importing primitives (like `web:import-world`) take no HTTP parameters and perform an HTTP GET by default.
 
@@ -39,7 +39,7 @@ Sends an HTTP request to `url` containing as `data` the contents of file given b
 
 **Reporter** of `[response, http_status_code]`
 
-Sends an HTTP request, attaching the Base64-encoded PNG representation of the NetLogo interface as `data`.
+Sends an HTTP request, attaching a Base64-encoded PNG data URI of the NetLogo interface as `data`.
 
 ### <u>export-model</u> _url method params_
 
@@ -47,17 +47,11 @@ Sends an HTTP request, attaching the Base64-encoded PNG representation of the Ne
 
 Sends an HTTP request, attaching the `.nlogo`-format textual representation of the current model as `data`.
 
-### <u>export-run</u> _url method params_
-
-**Reporter** of `[response, http_status_code]`
-
-Sends an HTTP request, attaching the Base64-encoded `.nlrun`-format binary-serialized representation of the currently-selected model run as `data`.
-
 ### <u>export-view</u> _url method params_
 
 **Reporter** of `[response, http_status_code]`
 
-Sends an HTTP request, attaching the Base64-encoded PNG representation of the NetLogo view as `data`.
+Sends an HTTP request, attaching a Base64-encoded PNG data URI of the NetLogo view as `data`.
 
 ### <u>export-world</u> _url method params_
 
@@ -84,18 +78,6 @@ Sends an HTTP request, interpreting the response as an image to be used as the b
 **Command**
 
 A simple importing primitive; sends an HTTP GET to `url` and interprets the response as an `.nlogo` file to open as the new current model.
-
-### <u>import-run</u> _url_
-
-**Command**
-
-A simple importing primitive; sends an HTTP GET to `url` and interprets the response as saved model run text for a run of the currently-loaded model.  The imported run is accessible in the "Model Runs" tab.
-
-### <u>import-run-fine</u> _url method params_
-
-**Command**
-
-Sends an HTTP request, interpreting the response as a saved model run text for a run of the currently-loaded model.  The imported run is accessible in the "Model Runs" tab.
 
 ### <u>import-world</u> _url_
 
